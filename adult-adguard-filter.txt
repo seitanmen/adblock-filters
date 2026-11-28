@@ -1,0 +1,121 @@
+! ============================================================================
+!  アダルト系サイト向け フィルタ
+!   - 広告ネットワークの遮断
+!   - アンチアドブロック（警告 UI / 検出ロジック）の無効化
+!
+!  Version : 2026-11-28
+!  Target  : AdGuard (Windows / macOS / iOS / Android / Chrome) / uBlock Origin
+!
+!  対象サイト:
+!    Aylo 系   : pornhub.com / pornhub.org / redtube.com / tube8.com /
+!                youporn.com / txxx.com / modelhub.com
+!    TrafficFactory 系 : xnxx.com / xvideos.com
+!
+!  ★ 既存ルールとの重複を避けるため、本ファイルは「未カバレッジ」だけに限定。
+!    2026-11-28 時点の既存カバレッジ:
+!      AdGuard BaseFilter : antiadblock.txt 7620本 / adservers.txt 1377本 /
+!                           成人サイト系 10〜41本（pornhub 23 / xvideos 25 /
+!                           xnxx 36 / redtube 10 / youporn 20 / tube8 26 / txxx 41）
+!      EasyList(uAssets)  : trafficjunky 10本 / exoclick 4本 / xnxx 系 scriptlet 4本
+!    → trafficjunky / exoclick / xnxx の scriptlet は既存のため本ファイルでは
+!      重複させません（必要な場合は easylist / AdGuard Base が担当）。
+! ============================================================================
+
+! ---------------------------------------------------------------------------
+! [1] 未カバレッジの広告ネットワーク（実測 2026-11-28）
+!
+!   trafficjunky.com / .net  … Aylo 系（既存: EasyList が 10 本でカバー）
+!   exoclick.com             … tube8 / youporn（既存: EasyList が 4 本でカバー）
+!   trafficfactory.com       … xnxx / xvideos の広告（既存カバレッジ 0 件）
+!   contentabc.com           … Aylo 系の広告サーバ（既存カバレッジ 0 件）
+!   adtng.com                … RedTube の広告（既存は porngames.com 限定）
+! ---------------------------------------------------------------------------
+
+||trafficfactory.com^$third-party
+||contentabc.com^$third-party
+||adtng.com^$third-party
+
+! ---------------------------------------------------------------------------
+! [2] first-party の広告エンドポイント
+!   実測: /ads_batch が広告バッチ取得 API として存在。
+! ---------------------------------------------------------------------------
+
+||pornhub.com/ads_batch
+||pornhub.org/ads_batch
+||redtube.com/ads_batch
+||tube8.com/ads_batch
+||youporn.com/ads_batch
+||txxx.com/ads_batch
+
+! ---------------------------------------------------------------------------
+! [3] アンチアドブロック（pornhub 系 = Aylo）
+!
+!   実測した仕組み（pornhub.com / pornhub.org）:
+!     function userABMessage() {
+!       page_params.isAdBlockEnable = false;
+!       var div = document.createElement('div');
+!       div.innerHTML = '<div id="abAlert"><div class="abAlertInner">...';
+!       div.setAttribute('id', 'js-abContainterMain');
+!       setTimeout(() => header.appendChild(div), 500);
+!       if (!getCookieAdvanced('adBlockAlertHidden')) {
+!         page_params.isAdBlockEnable = true;      // ← 広告枠を隠し Tier 表示に切替
+!         div.style.display = 'block';
+!         div.setAttribute('class', 'abAlertShown');
+!         MG_Utils.addClass(header, 'hasAdAlert');
+!       }
+!     }
+!
+!   ★ 重要な発見: この警告は「検出」ではなく **cookie 駆動**。
+!     adBlockAlertHidden _cookie が無いと全員（遮断していないbrowser含む）に
+!     表示され、同時に .videoSpiceVidsBlock（広告枠）を display:none にして
+!     .videoPremiumBlock（有料版PR）を表示する＝レイアウトが崩れる。
+!     → cookie を先に設定して、isAdBlockEnable を false のままに保つのが正解。
+!     → AdGuard の set-cookie scriptlet はページ読み込み前に実行されます。
+!
+!   なお #abAlert（中身の箱）は AdGuard Base が
+!     `pornhub.com,pornhub.org,pornhub.net###abAlert` で既に非表示化済み。
+!     本ファイルは未カバレッジの親要素・ヘッダー状態・cookie のみ扱います。
+! ---------------------------------------------------------------------------
+
+pornhub.com,pornhub.org#%#//scriptlet('set-cookie', 'adBlockAlertHidden', '1')
+pornhub.com,pornhub.org##.js-abContainterMain
+pornhub.com,pornhub.org##.abAlertShown
+pornhub.com,pornhub.org##.hasAdAlert
+
+! ---------------------------------------------------------------------------
+! [4] アンチアドブロック（tube8 / youporn = Aylo）
+!
+!   実測: ページ内に次の要素が常時含まれる（既定は CSS で display:none）。
+!     <div id="adblock_tooltip" class="clearfix">
+!       <div class="warning_block">
+!         <div id="adblock_detected_message">
+!           <div class="detected-message-header">ADBLOCK DETECTED!</div>
+!           ... "Looks like you've enabled Adblock. Some features may break or
+!                not appear entirely. Please try disabling Adblock, contact
+!                Adblock support ..." → youpornpremium.com/premium_signup?type=AdBlock
+!   広告が遮断されるとこの要素が display:block へ切り替わり、ページ上部を覆う。
+!   閉じる cookie は adBlockClosed（Aylo 共通 bannner ストレージ）。
+! ---------------------------------------------------------------------------
+
+tube8.com,youporn.com##.adblock_tooltip
+tube8.com,youporn.com##.adblock_detected_message
+tube8.com,youporn.com##.detected-message-header
+tube8.com,youporn.com#%#//scriptlet('set-cookie', 'adBlockClosed', '1')
+
+! ---------------------------------------------------------------------------
+! [5] 念のための多層防御（警告_elements まるごと隠す）
+!   ※ 対象を絞ってあるため、本文表示には影響しません。
+! ---------------------------------------------------------------------------
+
+pornhub.com,pornhub.org,redtube.com,tube8.com,youporn.com,txxx.com##.warning_block
+pornhub.com,pornhub.org,redtube.com,tube8.com,youporn.com,txxx.com##.abAlertInner
+
+! ---------------------------------------------------------------------------
+! [6] 注意事项
+! ---------------------------------------------------------------------------
+!   - [3] の cookie 設定は「警告を既読扱いにする」修正です。
+!     検出ロジック自体を無効化するのではなく、表示とレイアウト変化を止めます。
+!   - [1] の $third-party 付き遮断は、対象サイトの広告配信のみを止めます。
+!     写真・動画・コメントなど本体の読み込みには影響しません。
+!   - AdGuard for iOS は「拡張機能（ネットワーク）」モードで運用してください。
+!     DNS フィルタリングのみモードでは cosmetic / scriptlet が動作しません。

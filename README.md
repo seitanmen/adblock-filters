@@ -220,6 +220,75 @@ l && A.then(() => xe.iBlk()).then(e => { e && (U.iAd ? V("AdBlock is enabled! ..
 
 ---
 
+## 1.7 アダルト系サイト（2026-11-28 追加）
+
+対象: pornhub / pornhub.org / redtube / tube8 / youporn / txxx（Aylo 系）、xnxx / xvideos（TrafficFactory 系）。
+
+### 実測した広告スタック
+
+| サイト | 広告ネットワーク | 既存カバレッジ |
+|---|---|---|
+| pornhub / redtube / tube8 / youporn / txxx | **trafficjunky.com / .net**（`static.` `ads.` `pix-*` `media.` `hw-cdn` `vz-cdn`）、**exoclick.com**、**contentabc.com**（Aylo 的广告サーバ）、**a.adtng.com**（RedTube） | trafficjunky 10本・exoclick 4本（EasyList）。**contentabc / adtng は 0** |
+| xnxx / xvideos | **trafficfactory.com** | **0**（EasyList / AdGuard とも未カバー） |
+
+### 実測したアンチアドブロック
+
+**① pornhub 系（Aylo）— 検出ではなく cookie 駆動**
+```js
+function userABMessage() {
+  page_params.isAdBlockEnable = false;
+  var div = document.createElement('div');
+  div.innerHTML = '<div id="abAlert"><div class="abAlertInner">' + message + '</div>';
+  div.setAttribute('id', 'js-abContainterMain');
+  setTimeout(() => header.appendChild(div), 500);
+  if (!getCookieAdvanced('adBlockAlertHidden')) {     // ← cookie が無いと表示
+    page_params.isAdBlockEnable = true;               // ← 広告枠を隠し Tier PR を出す
+    div.style.display = 'block';
+    div.setAttribute('class', 'abAlertShown');
+    MG_Utils.addClass(header, 'hasAdAlert');
+  }
+}
+```
+- `hideUserMessage()` が `setCookieAdvanced('adBlockAlertHidden', 1, 1, '/', 'pornhub.com')` で cookie を設定。
+- 実測: **広告を遮断すると `#js-abContainterMain` が表示され**（高さ 25px）、ヘッダーに `.hasAdAlert` が付く。
+  → 対策: `set-cookie` scriptlet で cookie を先に設定し `isAdBlockEnable` を false のままに保つ。
+- なお `#abAlert`（中身の箱）は AdGuard Base が `pornhub.com,pornhub.org,pornhub.net###abAlert` で既に非表示化済み。
+
+**② tube8 / youporn（Aylo）— 検出時にツールチップ表示**
+```html
+<div id="adblock_tooltip" class="clearfix">
+  <div class="warning_block">
+    <div id="adblock_detected_message">
+      <div class="detected-message-header">ADBLOCK DETECTED!</div>
+      ... youpornpremium.com/premium_signup?type=AdBlock
+```
+既定は CSS で `display:none` だが、広告が遮断されると `display:block` に切り替わる。閉じる cookie は `adBlockClosed`。
+
+**③ xnxx — 既に AdGuard Base が対策済み**
+```
+xnxx-ru.com,xnxx.tv,xnxx.com,xnxx.*#%#//scriptlet('trusted-replace-node-text', 'script', 'html5player', ...)
+xnxx-ru.com,xnxx.tv,xnxx.com,xnxx.*#%#//scriptlet('remove-node-text', 'script', 'html5player.enableVideoPreRollAds')
+xnxx-ru.com,xnxx.tv,xnxx.com,xnxx.*#%#//scriptlet('set-constant', 'xv.conf.dyn.ads', 'undefined')
+xnxx.*#%#//scriptlet('prevent-addEventListener', 'DOMContentLoaded', '/dyn\.ads|loadAdsDelayed/')
+```
+→ 本ファイルでは重複させません。
+
+### 既存ルールとの重複回避（2026-11-28 時点）
+
+| 対象 | AdGuard Base | EasyList(uAssets) | 本ファイルの対応 |
+|---|---|---|---|
+| trafficjunky | 0（adservers.txt には無し） | 10 本 | **触らない**（既存担当） |
+| exoclick | 0 | 4 本 | **触らない** |
+| xnxx anti-adblock | scriptlet 4 本 | — | **触らない** |
+| pornhub `#abAlert` | 1 本 | — | **触らない** |
+| trafficfactory / contentabc / adtng | 0 | 0 | **追加** |
+| pornhub cookie / `#js-abContainterMain` / `.hasAdAlert` | 0 | 0 | **追加** |
+| tube8/youporn `#adblock_tooltip` / `adBlockClosed` | 0 | 0 | **追加** |
+
+実測検証: 広告遮断状態では pornhub に警告が出る（`#js-abContainterMain` 表示）→ 適用後は非表示（高さ 0 / `display:none` / `.hasAdAlert` なし）。tube8 / youporn も同様に非表示。
+
+---
+
 ## 2. 生成物
 
 | ファイル | 用途 |
