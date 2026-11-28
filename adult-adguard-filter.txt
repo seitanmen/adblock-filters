@@ -10,6 +10,7 @@
 !    Aylo 系   : pornhub.com / pornhub.org / redtube.com / tube8.com /
 !                youporn.com / txxx.com / modelhub.com
 !    TrafficFactory 系 : xnxx.com / xvideos.com
+!    SpankBang 系      : spankbang.com / spankbang.party (ptgncdn 配信)
 !
 !  ★ 既存ルールとの重複を避けるため、本ファイルは「未カバレッジ」だけに限定。
 !    2026-11-28 時点の既存カバレッジ:
@@ -111,7 +112,21 @@ pornhub.com,pornhub.org,redtube.com,tube8.com,youporn.com,txxx.com##.warning_blo
 pornhub.com,pornhub.org,redtube.com,tube8.com,youporn.com,txxx.com##.abAlertInner
 
 ! ---------------------------------------------------------------------------
-! [6] 注意事项
+! [6] SpankBang (spankbang.com / spankbang.party)
+!   実測/調査 (2026-11-28):
+!   - 広告配信: deliver.ptgncdn.com iframe + ptgncdn_holder、a.spankbang.com、
+!     spankbang.com/api/*?ad_zone=、/official/serve_、assets.sb-cd.com の bjssu_。
+!   - 反adblock 壁は 2026-11-28 ブラウザ実測で未検出。
+!   AdGuard Base specific.txt に既に多数の cosmetic/scriptlet ルールあり
+!   (2787,3270-3272,4826-4829,5103,8797-8799,10645,10836-10837,18508,22618-22621)。
+!   uAssets filters-2025.txt にも BJSShowUnder / nowoif / ptgncdn_holder 等あり。
+!   → 重複を避け、**上流 adservers に無い ptgncdn のネットワーク遮断のみ**追加。
+! ---------------------------------------------------------------------------
+
+||ptgncdn.com^$third-party
+
+! ---------------------------------------------------------------------------
+! [7] 注意事項
 ! ---------------------------------------------------------------------------
 !   - [3] の cookie 設定は「警告を既読扱いにする」修正です。
 !     検出ロジック自体を無効化するのではなく、表示とレイアウト変化を止めます。

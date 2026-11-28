@@ -222,7 +222,7 @@ l && A.then(() => xe.iBlk()).then(e => { e && (U.iAd ? V("AdBlock is enabled! ..
 
 ## 1.7 アダルト系サイト（2026-11-28 追加）
 
-対象: pornhub / pornhub.org / redtube / tube8 / youporn / txxx（Aylo 系）、xnxx / xvideos（TrafficFactory 系）。
+対象: pornhub / pornhub.org / redtube / tube8 / youporn / txxx（Aylo 系）、xnxx / xvideos（TrafficFactory 系）、spankbang.com / spankbang.party（ptgncdn）。
 
 ### 実測した広告スタック
 
@@ -286,6 +286,30 @@ xnxx.*#%#//scriptlet('prevent-addEventListener', 'DOMContentLoaded', '/dyn\.ads|
 | tube8/youporn `#adblock_tooltip` / `adBlockClosed` | 0 | 0 | **追加** |
 
 実測検証: 広告遮断状態では pornhub に警告が出る（`#js-abContainterMain` 表示）→ 適用後は非表示（高さ 0 / `display:none` / `.hasAdAlert` なし）。tube8 / youporn も同様に非表示。
+
+---
+
+## 1.8 拡張サイト（JP/技術ニュース/Reddit/ハッカー系 等、2026-11-28 追加）
+
+ユーザー要望: spankbang、日本のサイト（gigazine, 3dnchu）、技術ブログ/ニュース全般、Reddit、ハッカー系サイト、nxbrew.net 等。
+
+### 実測結果と既存カバレッジ
+
+| サイト/カテゴリ | 実測 (2026-11-28) | AdGuard Base | uAssets | 本ファイル対応 |
+|---|---|---|---|---|
+| **gigazine.net** | anti-adblock 検出なし。`adblock` 変数は常に true に設定され、`#donation_wrapper` / `#donate_footer` を表示するフェイク検出 | 広告枠 cosmetic あり。donation nag ルールなし | — | `###donation_wrapper`, `###donate_footer` を追加 |
+| **3dnchu.com** | WP + Quick AdSense Reloaded(quads) + dfads AJAX + AdSense。anti-adblock 壁なし | `#text-31/32/40/45` 等あり | — | `.dfad`, `.dfads-javascript-load`, `#header_banner`, dfads ajax を追加 |
+| **reddit.com** | shreddit 新UI。browser 実測で anti-adblock 壁なし | promotedlink/shreddit-comment-tree-ad/sidebar-btf 等あり | 168本 | 未カバーの `shreddit-ad-post`, `shreddit-comments-page-ad`, `shreddit-sidebar-ad`, `shreddit-dynamic-ad-link`, `faceplate-tracker[noun="campaign_slot"]` を追加 |
+| **nxbrew.net** | CHP Ads Block Detector (WP) + Ezoic。#chp_ads_blocker-modal、adsBlocked 検出 | antiadblock CHP セクションで nxbrew 含む（753,761行）+ generic modal ルール | rmnt script | **追加不要**（既存カバー） |
+| **thehackernews.com** | Blogger + direct sponsors。anti-adblock なし | specific に ~20本 | — | **追加不要** |
+| **bleepingcomputer.com** | CF 保護でライブ未確認。anti-adblock 証拠なし | specific に ~22本 | — | **追加不要**（上流追従） |
+| **spankbang.com** | ptgncdn 広告配信。browser 実測で anti-adblock 壁なし | specific に多数（cosmetic+scriptlet） | filters-2025 に BJSShowUnder 等 | `||ptgncdn.com^$third-party` を adult フィルタに追加 |
+
+### 方針（「あらゆる技術ブログ/ニュース」への対応）
+
+- 全サイト個別列挙は不可能なため、**共通フレームワークは上流フィルタ（AdGuard Base / EasyList / uAssets / Annoyances）併用**でカバー。
+- 本リポジトリでは **実測で確認した穴** と **上流で漏れやすい安全な追加** のみを配布。
+- Admiral 等の強力な anti-adblock は AdGuard Annoyances フィルタに存在（Base 単体には無い）。必要に応じて Annoyances 併用を推奨。
 
 ---
 

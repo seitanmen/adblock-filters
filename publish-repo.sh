@@ -27,7 +27,7 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 CHECK_ONLY=0
 [ "${1:-}" = "--check" ] && CHECK_ONLY=1
 
-FILES=(latest.txt adblock-generic.txt gamewith-adguard-filter.txt doublecodes-adguard-filter.txt adult-adguard-filter.txt gamewith-safari-content-blocker.json README.md)
+FILES=(latest.txt adblock-generic.txt gamewith-adguard-filter.txt doublecodes-adguard-filter.txt adult-adguard-filter.txt extended-sites-adguard-filter.txt gamewith-safari-content-blocker.json README.md)
 
 # --- token（検証用・任意） -------------------------------------------------
 TOKEN="${GH_TOKEN:-}"
@@ -42,7 +42,7 @@ fi
 python3 - "$DIR" <<'PY'
 import re, sys, os
 d = sys.argv[1]; problems = []
-for name in ['latest.txt', 'adblock-generic.txt', 'gamewith-adguard-filter.txt']:
+for name in ['latest.txt', 'adblock-generic.txt', 'gamewith-adguard-filter.txt', 'doublecodes-adguard-filter.txt', 'adult-adguard-filter.txt', 'extended-sites-adguard-filter.txt']:
     p = os.path.join(d, name)
     if not os.path.exists(p): continue
     for i, line in enumerate(open(p, encoding='utf-8'), 1):

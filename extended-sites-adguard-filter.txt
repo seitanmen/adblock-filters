@@ -1,0 +1,123 @@
+! ============================================================================
+!  拡張サイト向け フィルタ（JP/技術系/ニュース/Reddit/ハッカー系 等）
+!   - 広告ブロック + アンチアドブロック無効化
+!
+!  Version : 2026-11-28
+!  Target  : AdGuard (Windows / macOS / iOS / Android / Chrome) / uBlock Origin
+!
+!  対象（ユーザー要望）:
+!    - spankbang.com（成人・大手）→ adult-adguard-filter.txt にも追加
+!    - 日本のサイト: gigazine.net, 3dnchu.com ほか
+!    - 技術ブログ / ニュースサイト全般（共通 anti-adblock パターン）
+!    - Reddit (reddit.com / shreddit 新UI)
+!    - ハッカー系: thehackernews.com, bleepingcomputer.com ほか
+!    - nxbrew.net
+!
+!  ★ 既存ルールとの重複を避ける方針:
+!    AdGuard BaseFilter (antiadblock 7620本 / adservers 1377本 / specific 大量)、
+!    EasyList/uAssets、AdGuard JapaneseFilter を前提に、**未カバレッジの穴だけ**を追加。
+!    既に上流でカバーされているルールは重複させません（コメントで明記）。
+! ============================================================================
+
+! ---------------------------------------------------------------------------
+! [1] gigazine.net（日本の技術/ニュース）
+!   実測 (2026-11-28, 保存HTML): 実際の anti-adblock 検出は存在しない。
+!   インラインスクリプトが `let adblock=false; if(false){...} else {adblock=true}`
+!   と常に true に設定し、#donation_wrapper / #donate_footer（寄付/広告ブロック啓蒙）
+!   を localStorage ガード付きで表示する「フェイク検出」。
+!   → scriptlet ではなく寄付ナグの非表示が正解。
+!   AdGuard JapaneseFilter: 広告枠 cosmetic は既存（#LT, #Google_TC 等）。
+!   #donation_wrapper / #donate_footer は上流未カバー（2026-11-28 grep 確認）。
+! ---------------------------------------------------------------------------
+
+gigazine.net###donation_wrapper
+gigazine.net###donate_footer
+
+! ---------------------------------------------------------------------------
+! [2] 3dnchu.com（日本の CG/ツール/ニュース）
+!   実測 (2026-11-28): WordPress + Quick AdSense Reloaded(quads) + dfads(AJAX) +
+!   TheMoneytizer + AdSense。反adblock 壁は未検出（ads.js は rocket-loader 遅延の
+!   可視性ヘルパーであり、ブロックしてもオーバーレイは出ない）。
+!   AdGuard JapaneseFilter: #text-31/32/40/45, #free_space_post_list_* は既存。
+!   未カバー: .dfad / .dfads-javascript-load / #header_banner（広告コンテナ）。
+!   ※ admin-ajax.php はサイト機能にも使うため、action=dfads_ajax_load_ads に限定。
+! ---------------------------------------------------------------------------
+
+3dnchu.com##.dfad
+3dnchu.com##.dfads-javascript-load
+3dnchu.com###header_banner
+||3dnchu.com/wp-admin/admin-ajax.php?action=dfads_ajax_load_ads
+
+! ---------------------------------------------------------------------------
+! [3] Reddit (reddit.com / reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad.onion)
+!   AdGuard Base specific.txt に既存: shreddit-comment-tree-ad, .promotedlink,
+!   #ad_main_top, div[id^="sidebar-btf"] 等 (23300-23315)。
+!   antiadblock.txt:5858 に `#$##adblock-test { display: block !important; }` あり。
+!   未カバー（2026-11-28 grep 確認、uAssets/gh_grep でも確認）:
+!     shreddit-ad-post, shreddit-comments-page-ad, shreddit-sidebar-ad,
+!     shreddit-dynamic-ad-link, faceplate-tracker[noun="campaign_slot"]
+!   ※ ログイン/認証/recaptcha を壊さないよう、shreddit 広告タグのみを対象にする。
+! ---------------------------------------------------------------------------
+
+reddit.com,reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad.onion##shreddit-ad-post
+reddit.com,reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad.onion##shreddit-comments-page-ad
+reddit.com,reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad.onion##shreddit-sidebar-ad
+reddit.com,reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad.onion##shreddit-dynamic-ad-link
+reddit.com,reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad.onion##faceplate-tracker[noun="campaign_slot"]
+
+! ---------------------------------------------------------------------------
+! [4] nxbrew.net（ハッカー/ROM系。ユーザー要望に含む）
+!   実測 (2026-11-28): CHP Ads Block Detector (WP plugin) + Ezoic。
+!   モーダル #chp_ads_blocker-modal / overlay / ランダムクラス名。検出変数 adsBlocked。
+!   AdGuard Base antiadblock.txt に CHP セクション（737〜）があり、nxbrew.net は
+!   abort-on-property-read adsBlocked (753) / abort-on-stack-trace (761) /
+!   cosmetic (730-731) で既にカバー済み。generic ###chp_ads_blocker-modal も存在。
+!   → 本ファイルでは重複追加しない（既存カバーで十分）。
+! ---------------------------------------------------------------------------
+
+! (nxbrew.net: AdGuard Base antiadblock CHP セクションで既にカバー済み - 追加不要)
+
+! ---------------------------------------------------------------------------
+! [5] spankbang.com（成人・大手）
+!   AdGuard Base specific.txt に多数の cosmetic/scriptlet ルールあり（2787,3270-3272,
+!   4826-4829,5103,8797-8799,10645,10836-10837,18508,22618-22621 等）。
+!   uAssets filters-2025.txt にも ptgncdn/BJSShowUnder/nowoif 等あり。
+!   本リポジトリの adult-adguard-filter.txt にも spankbang セクションを追加済み。
+!   → ここでは重複しない（adult-adguard-filter.txt を参照）。
+! ---------------------------------------------------------------------------
+
+! (spankbang.com: adult-adguard-filter.txt + AdGuard Base/uAssets でカバー)
+
+! ---------------------------------------------------------------------------
+! [6] thehackernews.com / bleepingcomputer.com（ハッカー/セキュリティ系ニュース）
+!   AdGuard Base specific.txt に cosmetic ルール多数（THN: ~20本、BC: ~22本）。
+!   anti-adblock 壁は 2026-11-28 実測で未検出（THN は正常読み込み、BC は CF 保護で
+!   ライブ未確認だが上流に anti-adblock ルールなし）。
+!   → 追加不要。既存 AdGuard Base ルールで十分。
+! ---------------------------------------------------------------------------
+
+! (thehackernews.com / bleepingcomputer.com: AdGuard Base specific で既にカバー)
+
+! ---------------------------------------------------------------------------
+! [7] 汎用：技術ブログ/ニュースでよくある anti-adblock パターン（安全なもののみ）
+!   AdGuard Base antiadblock.txt (7620本) が BlockAdBlock/FuckAdBlock/Admiral(Annoyances)/
+!   CHP/Ad Inserter 等を広くカバー。ここでは「Base 単体購読で漏れやすい・安全な」ものだけ。
+!
+!   注意: 汎用 cosmetic (例: ##.adblock-overlay) は誤検知リスクがあるため採用しない。
+!         Admiral は AnnoyancesFilter にのみ存在するが、ドメイン無制限の強い scriptlet は
+!         ここでは追加しない（誤作動リスク）。必要なら Annoyances フィルタ併用を推奨。
+! ---------------------------------------------------------------------------
+
+! Funding Choices メッセージ（同意/アンチアドブロック UI）— latest.txt にも存在。
+! ここでは重複しない。
+
+! ---------------------------------------------------------------------------
+! [8] 注意事項
+! ---------------------------------------------------------------------------
+!   - 本ファイルは AdGuard Base / EasyList / uAssets / JapaneseFilter との併用を前提。
+!   - scriptlet (#%#//scriptlet) は AdGuard / uBO で動作。DNS のみモードでは無効。
+!   - 「あらゆる技術ブログ/ニュースサイト」を個別列挙することは不可能なため、
+!     共通フレームワーク（CHP, BlockAdBlock, Funding Choices 等）は上流フィルタ併用で
+!     カバーする方針。ここでは実測で確認した穴だけを追加しています。
+!   - Reddit の cosmetic は shreddit 広告タグに限定。ログイン/コメント本文には触れない。
+! ============================================================================

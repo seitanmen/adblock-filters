@@ -12,6 +12,7 @@
 | `gamewith-adguard-filter.txt` | gamewith.jp 専用（汎用 + サイト固有の cosmetic / scriptlet / first-party 広告枠） |
 | `doublecodes-adguard-filter.txt` | Blogspot 製ブログ専用（Blogger プラットフォームの anti-adblock 対策） |
 | `adult-adguard-filter.txt` | アダルト系サイト向け（広告ネットワーク + アンチアドブロック無効化） |
+| `extended-sites-adguard-filter.txt` | JP/技術ニュース/Reddit/ハッカー系など拡張サイト向け（穴埋め） |
 | `gamewith-safari-content-blocker.json` | iOS 素の Safari Content Blocker 用（ネットワークのみ） |
 
 ## 導入（AdGuard for iOS）
