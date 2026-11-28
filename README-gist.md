@@ -9,11 +9,9 @@
 |---|---|
 | `latest.txt` | **汎用フィルタ（主）**。常に最新版に更新される固定 URL。 |
 | `adblock-generic.txt` | 汎用フィルタの内容（名前付き版・`latest.txt` と同一） |
-| `gamewith-adguard-filter.txt` | gamewith.jp 専用（汎用 + サイト固有の cosmetic / scriptlet / first-party 広告枠） |
-| `doublecodes-adguard-filter.txt` | Blogspot 製ブログ専用（Blogger プラットフォームの anti-adblock 対策） |
 | `adult-adguard-filter.txt` | アダルト系サイト向け（広告ネットワーク + アンチアドブロック無効化） |
 | `extended-sites-adguard-filter.txt` | JP/技術ニュース/Reddit/ハッカー系など拡張サイト向け（穴埋め） |
-| `gamewith-safari-content-blocker.json` | iOS 素の Safari Content Blocker 用（ネットワークのみ） |
+| `safari-content-blocker.json` | iOS 素の Safari Content Blocker 用（ネットワーク遮断のみ） |
 
 ## 導入（AdGuard for iOS）
 
@@ -22,8 +20,7 @@
 3. 下の URL を登録 → **スイッチを ON**
 
 - 汎用: `https://gist.githubusercontent.com/seitanmen/ddee9b5f01fa9c4adaeca866ee9192c8/raw/latest.txt`
-- gamewith 専用: `https://gist.githubusercontent.com/seitanmen/ddee9b5f01fa9c4adaeca866ee9192c8/raw/gamewith-adguard-filter.txt`
-- 素の Safari Content Blocker 用: `https://gist.githubusercontent.com/seitanmen/ddee9b5f01fa9c4adaeca866ee9192c8/raw/gamewith-safari-content-blocker.json`
+- 素の Safari Content Blocker 用: `https://gist.githubusercontent.com/seitanmen/ddee9b5f01fa9c4adaeca866ee9192c8/raw/safari-content-blocker.json`
 
 モードは **「拡張機能（ネットワーク）」** を推奨。DNS フィルタリングモードは scriptlet が実行できず、
 `html-load.com` を DNS で止めると逆に偽エラー画面が出ます（Yuki2718 / AdGuard issue #213713）。
@@ -43,7 +40,7 @@
 ## 注意事項
 
 - 汎用フィルタは**ネットワーク層のみ**。広告枠の余白（空白）を消すにはサイト固有の cosmetic が必要
-  （同 Gist の `gamewith-adguard-filter.txt` が例）。
+  （同 Gist の `extended-sites-adguard-filter.txt` も同様）。
 - scriptlet / HTML フィルタは **AdGuard 専用**。uBlock Origin では大半が無視されます
   （uBO の upstream には Ad-Shield 専用ルールが存在しません）。
 - 素の Safari Content Blocker は scriptlet 非対応。`.json` を使う場合は `.txt` と二重に有効化しないでください。

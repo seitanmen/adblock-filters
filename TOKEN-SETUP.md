@@ -68,8 +68,8 @@ cd /Users/seitan/Desktop/work/adblock
 `publish.sh` が行うこと:
 
 1. **lint** — scriptlet / HTML フィルタのドメイン区切り（カンマ必須）、未分類ルールの検出
-2. **PATCH** — `Gist` のファイル群を更新（`latest.txt` / `adblock-generic.txt` / `gamewith-adguard-filter.txt` /
-   `gamewith-safari-content-blocker.json` / `README.md`）
+2. **PATCH** — `Gist` のファイル群を更新（`latest.txt` / `adblock-generic.txt` /
+   `safari-content-blocker.json` / `README.md`）
 3. **verify** — 認証なしで stable URL から取得し、ローカルと byte 比較
    （cache-buster 付きで取得するため、CDN キャッシュの stale contents に引っかからない）
 

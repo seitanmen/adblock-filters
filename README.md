@@ -11,8 +11,7 @@
 |---|---|
 | **リポジトリ（推奨・更新が早い）** | `https://raw.githubusercontent.com/seitanmen/adblock-filters/main/latest.txt` |
 | Gist（ミラー） | `https://gist.githubusercontent.com/seitanmen/ddee9b5f01fa9c4adaeca866ee9192c8/raw/latest.txt` |
-| gamewith 専用 | `https://raw.githubusercontent.com/seitanmen/adblock-filters/main/gamewith-adguard-filter.txt` |
-| iOS 素の Content Blocker 用 | `https://raw.githubusercontent.com/seitanmen/adblock-filters/main/gamewith-safari-content-blocker.json` |
+| Safari Content Blocker 用 | `https://raw.githubusercontent.com/seitanmen/adblock-filters/main/safari-content-blocker.json` |
 
 反映は `./publish-repo.sh`（lint → push → 検証つき）。手順は `TOKEN-SETUP.md` 参照。
 
@@ -139,7 +138,7 @@ gamewith.jp
 
 ## 1.5 最終検証（成果物ファイルをそのまま適用、2026-11-06）
 
-`gamewith-adguard-filter.txt` を実ファイルからパースし、ネットワークルール 50 本・cosmetic 39 本を
+`extended-sites-adguard-filter.txt (GameWith セクション)` を実ファイルからパースし、ネットワークルール 50 本・cosmetic 39 本を
 そのまま適用（scriptlet / HTML フィルタはエンジン依存のため本テスト対象外）。
 
 | 端末 | ページ | GAM枠(可視/総数) | モバイル下部広告 | 本文文字数 | オーバーレイ | 壁表示 |
@@ -317,8 +316,7 @@ xnxx.*#%#//scriptlet('prevent-addEventListener', 'DOMContentLoaded', '/dyn\.ads|
 
 | ファイル | 用途 |
 |---|---|
-| `gamewith-adguard-filter.txt` | **AdGuard / uBlock Origin 用フィルタ**（184 行・コメント付き）。AdGuard for Windows/Mac/iOS/Android + uBO で使える。 |
-| `gamewith-safari-content-blocker.json` | **iOS Safari ネイティブ Content Blocker 用 JSON**（ネットワーク遮断のみ = 1Blocker / Hush 等用）。 |
+| `safari-content-blocker.json` | **iOS Safari ネイティブ Content Blocker 用 JSON**（ネットワーク遮断のみ = 1Blocker / Hush 等用）。 |
 | `README.md` | 本ファイル（調査結果 + 導入手順）。 |
 
 フィルタの中身:
@@ -338,12 +336,12 @@ xnxx.*#%#//scriptlet('prevent-addEventListener', 'DOMContentLoaded', '/dyn\.ads|
 
 ### iPhone（推奨: AdGuard for iOS / AdGuard for Safari 拡張）
 1. App Store から **AdGuard for iOS** を入れる（または App Store 版 Safari 拡張）。
-2. 設定 → フィルタ → カスタム フィルタ リスト → 追加 → `gamewith-adguard-filter.txt` の内容を貼り付け／URL 登録。
+2. 設定 → フィルタ → カスタム フィルタ リスト → 追加 → `extended-sites-adguard-filter.txt (GameWith セクション)` の内容を貼り付け／URL 登録。
 3. AdGuard for iOS は自前エンジンなので **cosmetic と scriptlet が動きます**。
    → iPhone では cosmetic が使えない素の Safari Content Blocker よりこちらを推奨します（広告枠の空白が残るため）。
 
 ### iPhone（素の Safari Content Blocker を使う場合）
-`gamewith-safari-content-blocker.json` を 1Blocker / Hush / Blocker などのアプリに読み込ませます。
+`safari-content-blocker.json` を 1Blocker / Hush / Blocker などのアプリに読み込ませます。
 
 - **ネットワーク遮断のみ**です（WebKit の Content Blocker は cosmetic・scriptlet 非対応）。
 - ⚠️ **DNS フィルタだけでは Ad-Shield を倒せません。** `html-load.com` は first-party 扱いなので、
@@ -354,10 +352,10 @@ xnxx.*#%#//scriptlet('prevent-addEventListener', 'DOMContentLoaded', '/dyn\.ads|
   - 結果: 広告リクエストは止まりますが、**空の広告枠（白い空白）が残ります**。
   - Ad-Shield の偽エラーを確実に無効化したい場合は、素の Content Blocker ではなく AdGuard for iOS を使ってください。
 - `if-domain` は WebKit 実装により **トップ_LEVEL ドメイン**に対して評価されます。動作しない場合は `if-domain` を削除して
-  全体ブロックにしてください（`gamewith-safari-content-blocker.json` を編集）。
+  全体ブロックにしてください（`safari-content-blocker.json` を編集）。
 
 ### PC（AdGuard for Windows / macOS、Chrome 拡張など）
-同じ `gamewith-adguard-filter.txt` をそのまま追加できます。AdGuard Base フィルタとの併用を推奨
+同じ `extended-sites-adguard-filter.txt (GameWith セクション)` をそのまま追加できます。AdGuard Base フィルタとの併用を推奨
 （Ad-Shield 対応の二重化、uBO は `$$`（HTML フィルタ）と `#%#//scriptlet(...)` を一部無視します）。
 
 ---

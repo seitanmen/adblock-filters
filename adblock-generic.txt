@@ -136,6 +136,9 @@
 !     これにより「AdBlock detected!」オーバーレイが出ません。
 blogspot.com@@||pagead2.googlesyndication.com/pagead/js/adsbygoogle.js$xmlhttprequest
 
+! --- AdSense スクリプト自体は遮断（判定用 XHR は上の例外で許可） ---
+||pagead2.googlesyndication.com/pagead/js/adsbygoogle.js$script,domain=blogspot.com
+
 ! --- 判定ではなく「表示」を止める（多層防御） ---
 !   ※ ドメインは blogspot.com 形式（サブドメインも含む）を使います。
 !     *.blogspot.com はエンジンにより解釈が曖昧なため併記します。
