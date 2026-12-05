@@ -300,6 +300,7 @@ xnxx.*#%#//scriptlet('prevent-addEventListener', 'DOMContentLoaded', '/dyn\.ads|
 | **3dnchu.com** | WP + Quick AdSense Reloaded(quads) + dfads AJAX + AdSense。anti-adblock 壁なし | `#text-31/32/40/45` 等あり | — | `.dfad`, `.dfads-javascript-load`, `#header_banner`, dfads ajax を追加 |
 | **reddit.com** | shreddit 新UI。browser 実測で anti-adblock 壁なし | promotedlink/shreddit-comment-tree-ad/sidebar-btf 等あり | 168本 | 未カバーの `shreddit-ad-post`, `shreddit-comments-page-ad`, `shreddit-sidebar-ad`, `shreddit-dynamic-ad-link`, `faceplate-tracker[noun="campaign_slot"]` を追加 |
 | **nxbrew.net** | CHP Ads Block Detector (WP) + Ezoic。#chp_ads_blocker-modal、adsBlocked 検出 | antiadblock CHP セクションで nxbrew 含む（753,761行）+ generic modal ルール | rmnt script | **追加不要**（既存カバー） |
+| **gamegaz.com** | WP + AdSense + TheMoneytizer + shinobi.jp。anti-adblock 壁なし（2026-12-05 実測） | gamegaz 固有ルールなし | なし | TheMoneytizer/shinobi を domain-scoped で遮断 + adsbygoogle cosmetic |
 | **thehackernews.com** | Blogger + direct sponsors。anti-adblock なし | specific に ~20本 | — | **追加不要** |
 | **bleepingcomputer.com** | CF 保護でライブ未確認。anti-adblock 証拠なし | specific に ~22本 | — | **追加不要**（上流追従） |
 | **spankbang.com** | ptgncdn 広告配信。browser 実測で anti-adblock 壁なし | specific に多数（cosmetic+scriptlet） | filters-2025 に BJSShowUnder 等 | `||ptgncdn.com^$third-party` を adult フィルタに追加 |

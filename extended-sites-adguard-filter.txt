@@ -123,8 +123,23 @@ reddit.com,reddittorjg6rue252oqsxryoxengawnmo46qy4kyii5wtqnwfj4ooad.onion##facep
 ! ============================================================================
 
 
+
+! ---------------------------------------------------------------------------
+! [9] gamegaz.com（日本のゲーム/技術ブログ）
+!   実測 (2026-12-05): WordPress。AdSense + TheMoneytizer + shinobi.jp(adm.shinobi.jp)
+!   + Amazon。反adblock 壁は未検出（ブラウザ実測: ads blocked でも内容・長さほぼ同等、
+!   adblock文言なし）。
+!   AdGuard Base/uAssets に gamegaz.com 固有ルールなし（2026-12-05 grep）。
+!   AdSense/amazon は上流で概ねカバーされるが、TheMoneytizer/shinobi は adservers に
+!   未登録のためネットワーク遮断を追加。cosmetic は site-scope で安全に。
+! ---------------------------------------------------------------------------
+
+||themoneytizer.com^$domain=gamegaz.com
+||adm.shinobi.jp^$domain=gamegaz.com
+gamegaz.com##.adsbygoogle
+gamegaz.com##ins.adsbygoogle
 ! ============================================================================
-! [9] GameWith (gamewith.jp) — 統合
+! [10] GameWith (gamewith.jp) — 統合
 !   Version : 2026-11-06（実測ベース）/ 2026-11-29 統合
 !   対象: gamewith.jp (PC / モバイル / iPhone Safari)
 !   注意: AdGuard Base の gamewith 向け Ad-Shield 対策に加え、固有枠/Pangle/モバイルを補完。
